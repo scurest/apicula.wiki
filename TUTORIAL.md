@@ -29,7 +29,7 @@ Let's also select an animation.
 
 ![](http://scurest.github.io/apicula/tut1.png)
 
-The extensions `nsbca`, `BCA`, or `BCA0` are common. In _Ore wa Omae o Mamoru`, every animation
+The extensions `nsbca`, `BCA`, or `BCA0` are common. In _Ore wa Omae o Mamoru_, every animation
 is in a separate file, but in other games, one `nsbca` will often contain multiple animations.
 Here, we can easily see all the animations the boss can do; walking, jumping, idling, etc.
 `b00Threat.nsbca` sounds cool! Let's extract that too.
