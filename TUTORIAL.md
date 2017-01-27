@@ -34,6 +34,9 @@ is in a separate file, but in other games, one `nsbca` will often contain multip
 Here, we can easily see all the animations the boss can do; walking, jumping, idling, etc.
 `b00Threat.nsbca` sounds cool! Let's extract that too.
 
+(See also [EXTRACT](https://github.com/scurest/apicula/wiki/EXTRACT) for a way to extract data files
+from a ROM using apicula.)
+
 ## Viewing
 
 There should now be two new files in the directory containing `apicula` and the ROM: `b00A.nsbmd`
@@ -52,7 +55,8 @@ The first subcommand is `view` or just `v`. Run the command
     apicula v b00A.nsbmd b00Threat.nsbca
 
 A window should appear and the controls will be printed to the terminal. Use the mouse to look around
-`WASD` to move. You are initially underneath the boss; try moving around to get a better view of him :)
+and `WASD` to move. You are initially underneath the boss; try moving around to get a better view of
+him :)
 
 ![](http://scurest.github.io/apicula/tut2.png)
 
