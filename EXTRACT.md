@@ -7,13 +7,14 @@ apicula understands three kinds of Nitro files:
 However, although it should handle these files by themselves, they almost always occur in a container file, one of
 
 * BMD — container for MDLs and TEXs
+* BTX — container for TEXs
 * BCA — container for JNTs
 
-apicula can search a file and extract BMD and BCA files from it using the command
+apicula can search a file and extract any of these container files it can find in it using the command
 
     apicula x <FILE TO SEARCH> -o <OUTPUT DIR>
 
-It does this by looking for an offset in the input file that can begin a BMD or BCA file, trying to read it in, and if it succeeds, copying the block of data into a file in the output directory.
+It does this by looking for an offset in the input file that can begin a container file, trying to read it in, and if it succeeds, copying the block of data into a file in the output directory.
 
 Particularly notable is that a whole ROM can be used as the input file to try to extract all the models from a game. This can useful for some games whose archive formats file system extractors like Console Tool can't understand (ex: _Rune Factory_). On the other hand, this won't work at all if the Nitro files are compressed, while Console Tool may be able to decompress them (ex: _Kingdom Hearts: 358/2 Days_). Try various things!
 
