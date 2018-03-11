@@ -1,4 +1,4 @@
-This is a summary of the information emitted by the `apicula info` subcommand. This is rather technical and probably not of interest to most people, but it will help you understand how apicula decides which animation and textures to apply to a model.
+This is a summary of the information emitted by the `apicula info` subcommand. This is rather technical and probably not of interest to most people, but it will help you understand how apicula decides which animations and textures to apply to a model.
 
 ## Models
 
