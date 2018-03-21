@@ -37,3 +37,7 @@ this in Blender with a material like this (where the Material node is the
 default material you get after importing):
 
 ![Blender nodes for vertex colors](img/vertex-color-nodes.png)
+
+You can try running [this script](https://gist.github.com/scurest/383b40dcf619cd19c7628bfdafa9fa6b)
+(from Blender's Text Editor) after importing your .dae file to automatically do
+this for this all your materials.
