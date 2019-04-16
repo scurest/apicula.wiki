@@ -1,9 +1,10 @@
 # NSBMD
 ### Nitro - 3D Model
 
+NSBMD is used to store 3D model polygon data, and optionally texture data as well.
+
 This page will detail the byte structure format of the NSBMD filetype.
 
-It is used to store 3D model polygon data, and sometimes texture data as well.
 
 | **Type**        | **Offset**        | **Size** | **Value**                | **Description**                                                     |
 |-----------------|-------------------|----------|--------------------------|---------------------------------------------------------------------|
@@ -14,4 +15,4 @@ It is used to store 3D model polygon data, and sometimes texture data as well.
 | Section Amount  | 0x000E            | 2        | 1 or 2                   | If this equals 1, there is no texture data section.                 |
 | Section Offsets | 0x0010, 0x0014, etc | 4        |                          | 'Section Amount' tells how many section offsets there are.        |
 
-WIP
+# WIP
