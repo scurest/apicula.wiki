@@ -2,6 +2,7 @@
 ### Nitro - 3D Model
 
 This page will detail the byte structure format of the NSBMD filetype.
+
 It is used to store 3D model polygon data, and sometimes texture data as well.
 
 | **Type**        | **Offset**        | **Size** | **Value**                | **Description**                                                     |
