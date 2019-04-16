@@ -1,0 +1,36 @@
+# Importing: Maya common issues
+
+
+### Animations aren't imported properly/at all
+
+The default Maya COLLADA importer doesn't accept certain animations- you can either:
+- use the [Autodesk FBX Converter](https://www.autodesk.com/developer-network/platform-technologies/fbx-converter-archives) to convert the DAE to an FBX file, and import animations from the FBX.
+- use the [Khronos Group OpenCOLLADA](https://github.com/KhronosGroup/OpenCOLLADA) importer plugin for maya, which will make a MA scene file from the DAE.
+
+
+### Textures don't mirror/wrap properly
+
+Again, Maya's COLLADA importer doesn't correctly handle the `MIRROR` wrapping mode.
+You can set this manually from the Hypershade window, by selecting the "place2dTexture" node for that texture, and checking the appropriate "Wrap U/V" and "Mirror U/V" checkboxes
+Here's an example:
+![Texture mirroring example](img/mirroring-example-maya.png)
+
+See [this post](https://www.vg-resource.com/thread-30547-post-639624.html#pid639624).
+
+
+### Vertex colors don't work
+
+This is more of a COLLADA issue. The vertex colors are there but there's no
+(good) way to describe how the vertex colors should affect rendering. Here's an
+example without, then with vertex colors.
+
+![Vertex color effect example](img/vertex-color-example-maya.png)
+
+The output color should be the component-wise product of the vertex color and
+the color sampled from the texture (ie. the same as old-school GL). You can get
+this in Blender with a material like this (where the Material node is the
+default material you get after importing):
+
+![Maya nodes for vertex colors](img/vertex-color-nodes-maya.png)
+
+# WIP
