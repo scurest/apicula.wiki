@@ -1,7 +1,7 @@
 # NSBMD
 ### Nitro - 3D Model
 
-NSBMD is used to store 3D model polygon data, and optionally texture data as well.
+NSBMD is used to store 3D model polygon data, and optionally texture/palette data as well.
 
 This page will detail the byte structure format of the NSBMD filetype.
 
