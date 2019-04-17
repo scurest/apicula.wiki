@@ -3,13 +3,15 @@
 
 ### Animations aren't imported properly/at all
 
-### There's only one animation
-
 The default Maya COLLADA importer apparently cannot handle multiple animations.
 You can either:
 - Use the [Autodesk FBX Converter](https://www.autodesk.com/developer-network/platform-technologies/fbx-converter-archives) to convert the DAE to an FBX file, and import animations from the FBX.
+
+See [this page from the autodesk website](https://knowledge.autodesk.com/support/maya-lt/learn-explore/caas/CloudHelp/cloudhelp/2017/ENU/MayaLT/files/GUID-9D68FF1A-B73F-4AD8-AE97-1CDCC07AE496-htm.html)
+
 - Work around this by using [Inferry's DAE splitter](https://www.vg-resource.com/thread-30547-post-634261.html#pid634261) to split a DAE file with multiple animations
 into multiple DAEs with one animation each.
+
 See [#9](https://github.com/scurest/apicula/issues/9).
 
 
