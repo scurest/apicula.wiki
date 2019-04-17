@@ -3,9 +3,15 @@
 
 ### Animations aren't imported properly/at all
 
-The default Maya COLLADA importer doesn't accept certain animations- you can either:
-- use the [Autodesk FBX Converter](https://www.autodesk.com/developer-network/platform-technologies/fbx-converter-archives) to convert the DAE to an FBX file, and import animations from the FBX.
-- use the [Khronos Group OpenCOLLADA](https://github.com/KhronosGroup/OpenCOLLADA) importer plugin for maya, which will make a MA scene file from the DAE.
+### There's only one animation
+
+The default Maya COLLADA importer apparently cannot handle multiple animations.
+You can either:
+- Use the [Autodesk FBX Converter](https://www.autodesk.com/developer-network/platform-technologies/fbx-converter-archives) to convert the DAE to an FBX file, and import animations from the FBX.
+- Work around this by using [Inferry's DAE splitter](https://www.vg-resource.com/thread-30547-post-634261.html#pid634261) to split a DAE file with multiple animations
+into multiple DAEs with one animation each.
+See [#9](https://github.com/scurest/apicula/issues/9).
+
 
 
 ### Textures don't mirror/wrap properly
