@@ -412,7 +412,7 @@ Offset  Size    Description
                 ...
 
             --- <b>Display List</b>
-                The Display List is actually packed geometry command. See DSTek for details.
+                The Display List is actually packed geometry command. See [DSTek](http://www.akkit.org/info/gbatek.htm#ds3dvideo) for more info.
 
     --- <b>Model 2</b>
         ...
