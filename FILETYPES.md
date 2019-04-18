@@ -137,8 +137,6 @@ typedef struct Header
 
 <h3>1.1 'MDL0' Block</h3>
 
-Assuming there are 2 Models (Model_1 and Model_2), the file structure would be:
-
 ```c
 NSBMD
 -----
@@ -337,6 +335,10 @@ typedef struct Block_MDL0
 </td></tr></table>
 
 The NSBTX file format stores texture image and palette information.
+
+<h3>2.1 'TEX0' Block</h3>
+
+The 'TEX0' Block can be found in certain NSBMD files, not just in NSBTX files.
 
 ```c
 NSBTX
