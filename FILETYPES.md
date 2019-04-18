@@ -56,25 +56,71 @@ s32	4 bytes	// signed long
 u8 	1 byte	// unsigned char
 u16	2 bytes	// unsigned short
 u32	4 bytes	// unsigned long
+text    n bytes // ASCII char string
+
+;// The general format for every data field outlined here is:
+;// ------  ----  ---- ;// --------------------------
+;// Offset  Size  Type ;// Description
+;// ------  ----  ---- ;// --------------------------
 ```
 
 <h3>0.2 NDS Standard File Header</h3>
 Many files (besides sound-related) found in DS ROMs share this header structure:
 
 ```c
-typedef struct	tagNdsStdFile
+/*
+** This is the standard DS Nitro header format: any nitro file starts with this.
+*/
+typedef struct Nitro_Header
 {
-    s8	type[4];	// i.e. 'SDAT', or 'BMD0','BTX0','BCA0', etc...
-    u32	magic;		// is either 0x0001FEFF or 0x0002FEFF, this stamp makes sure the file isn't corrupt
-    u32	file_size;	// Size of this file (including this struct)
-    u16	size;		// Size of this structure (always 16)
-    u16 block_amount;	// Amount of Blocks
-}		NDSSTDF;
+    0x00    4   text;// File identifier: can be 'SDAT', 'BMD0', 'BTX0', 'BCA0', etc...
+    0x04    4   u32 ;// Magic stamp: is either 0x0001FEFF or 0x0002FEFF
+    0x08    4   u32 ;// Size of this file (including this struct)
+    0x0C    2   u16 ;// Size of this structure (always 16)
+    0x0E    2   u16 ;// Amount of Blocks
+};
 ```
 
 <p>After this NDSSTDF header structure, there is <b>block_amount</b> of u32 offsets in sequence.
 These <b>block_offset</b>s are 4 bytes each.</p>
 
+In addition to the Standard File Header, the following format of "sub-header" is encountered often in NSB__ files:
+
+```c
+/*
+** This is the format of the general-purpose headers that are used in many places within nitro files.
+*/
+typedef struct Header
+{
+    0x00    1   u8  ;// dummy 0
+    0x01    1   u8  ;// Amount of objects
+    0x02    2   u16 ;// Size of this Header
+
+    --- Unknown Section
+        --- Sub-Header
+            0x00    2   u16 ;// Size of this Sub-Header, always = 8
+            0x02    2   u16 ;// Size of this Unknown Section
+            0x04    4   u32 ;// Constant = 0x0000017f
+        --- Unknown Data (repeats * Amount of objects)
+            0x08    4   u32 ;// Unknown
+            0x0C    4   u32 ;// ...
+            etc
+
+    --- Data Info Section
+        --- Sub-Header
+            0x00    2   u16 ;// Size of each Data entry, always = 4
+            0x02    2   u16 ;// Size of this Data Info Section
+        --- Data (repeats * Amount of objects)
+            0x04    4   u32 ;// The data stored here depends on where this header struct is used
+            0x08    4   u32 ;// ...
+            etc
+
+    --- Name Section (repeats * Amount of objects)
+        0x00    16  text;// Name of Model
+        0x10    16  text;// ...
+        etc
+};
+```
 
 ---
 
@@ -91,57 +137,35 @@ These <b>block_offset</b>s are 4 bytes each.</p>
 Assume there are 2 Models
 
 
-<pre style="tab-size:4; -o-tab-size:4; -moz-tab-size:4;">
-Offset  Size    Description
-------  ----    --------------------------
+```c
+NSBMD
+-----
 
-<b>'MDL0' Block</b>
-0x00    4   'MDL0' Model block stamp
-0x04    4   block size
+struct Nitro_Header;// File identifier is 'BMD0' (Basic Model Data)
 
---- <b>Model</b>
+typedef struct Block_MDL0
+{
+0x00    4   u32 ;// Block identifier: 'MDL0' (Model Block)
+0x04    4   u32 ;// Block size
 
-    --- <b>Header</b>
-        0x08    1   dummy 0
-        0x09    1   Amount of objects
-        0x0a    2   Size of this <b>Header</b>
+--- Model
 
-        --- <b>Unknown Section</b>
-            --- <b>Sub-Header</b>
-                0x0c    2   Size of this <b>Sub-Header</b>, always = 8
-                0x0e    2   Size of this <b>Unknown Section</b>
-                0x10    4   Constant = 0x0000017f (useless)
-            --- <b>Unknown Data</b> ( x Amount of objects )
-                0x14    4   Unknown (useless)
-                0x18    4   "
-                ...
+    struct Header;// Model Header: one Header object for each model
+    // The u32 'Data' for this Header is the offset of Model_1
+    // The offset itself is relative to the start of 'MDL0' Block, see below
 
-        --- <b>Data Section: Offset</b>
-            --- <b>Sub-Header</b>
-                0x1c    2   Size of each <b>Data</b> entry, always = 4
-                0x1e    2   Size of this <b>Data Section</b>
-            --- <b>Data</b> ( x Amount of objects )
-                0x20    4   Points to <b>Model 1</b>, Offset is relative to <b>'MDL0' Block</b>, see below
-                0x24    4   "
-                ...
-
-        --- <b>Name Section</b> ( x Amount of objects )
-            0x28    16  Name of Model
-            0x38    16  "
-            ...
-
-    --- <b>Model 1</b> (All offsets are relative to Sub-Header i.e. 0x48)
-        0x48    4   Size of <b>Model 1</b> (including this 4 bytes)
-        0x4c    4   Offset of <b>Additional Model Data</b>
-        0x50    4   Offset of <b>Texture & Palette Offset</b>
-        0x54    4   Offset of Begin of <b>Display List</b>
-        0x58    4   Offset of End of <b>Display List</b>
+    --- Model_1 (All offsets are relative to this Model_1 section)
+        0x48    4   Size of Model 1 (including this 4 bytes)
+        0x4c    4   Offset of Additional Model Data
+        0x50    4   Offset of Texture & Palette Offset
+        0x54    4   Offset of Begin of Display List
+        0x58    4   Offset of End of Display List
         0x5c    1
         0x5d    1
         0x5e    1
-        0x5f    1   <b>No. of Object</b>
-        0x60    1   <b>No. of Material</b>
-        0x61    1   <b>No. of Polygon</b>
+        0x5f    1   No. of Object
+        0x60    1   No. of Material
+        0x61    1   No. of Polygon
         0x62    10  Unknown
         0x6c    2   No. of Vertices
         0x6e    2   No. of Polygons
@@ -156,78 +180,51 @@ Offset  Size    Description
         0x80    4   Runtime use
         0x84    4   Runtime use
 
-        --- <b>Object</b>
-            --- <b>Object Header</b>
-                0x00    1   dummy 0
-                0x01    1   <b>No. of Object</b>
-                0x02    2   Size of <b>Object Header</b>
+        struct Header;// Object Header: one Header object for each model
+        // The u32 'Data' for this Header is the offset of Object Definition
+        // The offset itself is relative to the start of the start of this Object Header, see below
 
-            --- <b>Unknown Section</b>
-                --- <b>Sub-Header</b>
-                    0x04    2   Size of <b>Sub-Header</b>
-                    0x06    2   Size of <b>Unknown Section</b>
-                    0x08    4   Constant = 0x0000017f (useless)
-                --- <b>Unknown Data</b> ( x No. of Object )
-                    0x1c    4   Unknown (useless)
-                    0x20    4   "
-                    0x24    4   "
-                    ...
+        --- Object Definition (repeats * Amount of objects)
+            In each definition:
+            0x00    1   Transform Flag
+            0x01    3   Unknown
 
-            --- <b>Data Section: Offset</b>
-                --- <b>Sub-Header</b>
-                    0x00    2   Size of each <b>Data</b>, always = 4
-                    0x02    2   Size of <b>Data Section</b>
-                --- <b>Data</b> ( x No. of Object )
-                    0x04    4   Points to <b>Object Definition</b>, Offset is relative to <b>Object</b>, see below
-                    0x08    4   "
-                    0x0c    4   "
-                    ...
-            --- <b>Name Section</b> ( x No. of Object )
-                0x00    16  Name of Object
-                0x04    16  "
-                0x08    16  "
-                ...
-            --- <b>Object Definition</b> ( x No. of Object )
-                In each definition:
-                0x00    1   Transform Flag
-                0x01    3   Unknown
+                    7.......0
+            Transform Flag: nnnn psrt
 
-                        7.......0
-                Transform Flag: <b>nnnn psrt</b>
+            t:  if set, Translation = Identity (No Translation)
+                if = 0, Translation Factors (x, y, z) 12 bytes follow. Each is signed 4.12 fixed point number.
 
-                t:  if set, Translation = Identity (No Translation)
-                    if = 0, Translation Factors (x, y, z) 12 bytes follow. Each is signed 4.12 fixed point number.
+            r:  if set, Rotation = Zero (No Rotation)
+                if = 0, then depends on p bit.
 
-                r:  if set, Rotation = Zero (No Rotation)
-                    if = 0, then depends on p bit.
+            s:  if set, Scale = Identity (No Scale)
+                if = 0, then ??
 
-                s:  if set, Scale = Identity (No Scale)
-                    if = 0, then ??
+            p:  if set, Pivot exists.
+                    2 Values (A, B) 4 bytes follow. Each is signed 4.12 fixed point number.
+                    nnnn = Pivot No. (0..8)
+                    0:  | 1  0  0|  1:  | 0  1  0|  2:  | 0  0  1|
+                        | 0  A  B|      | A  0  B|      | A  B  0|
+                        | 0  B -A|      | B  0 -A|      | B -A  0|
 
-                p:  if set, Pivot exists.
-                        2 Values (A, B) 4 bytes follow. Each is signed 4.12 fixed point number.
-                        <b>nnnn</b> = Pivot No. (0..8)
-                        0:  | 1  0  0|  1:  | 0  1  0|  2:  | 0  0  1|
-                            | 0  A  B|      | A  0  B|      | A  B  0|
-                            | 0  B -A|      | B  0 -A|      | B -A  0|
+                    3:  | 0  A  B|  4:  | A  0  B|  5:  | A  B  0|
+                        | 1  0  0|      | 0  1  0|      | 0  0  1|
+                        | 0  B -A|      | B  0 -A|      | B -A  0|
 
-                        3:  | 0  A  B|  4:  | A  0  B|  5:  | A  B  0|
-                            | 1  0  0|      | 0  1  0|      | 0  0  1|
-                            | 0  B -A|      | B  0 -A|      | B -A  0|
+                    6:  | 0  A  B|  7:  | A  0  B|  8:  | A  B  0|
+                        | 0  B -A|      | B  0 -A|      | B -A  0|
+                        | 1  0  0|      | 0  1  0|      | 0  0  1|
 
-                        6:  | 0  A  B|  7:  | A  0  B|  8:  | A  B  0|
-                            | 0  B -A|      | B  0 -A|      | B -A  0|
-                            | 1  0  0|      | 0  1  0|      | 0  0  1|
+                if = 0, then ??
 
-                    if = 0, then ??
-
-        --- <b>Bone / Skeleton Definition</b>
+        --- Bone / Skeleton Definition
             Each definition consists of 1 Command Byte + Parameters. Each Parameter is 1 byte.
 
             Cmd  Para  Desc
             0x06    3  Object ID, Parent ID, dummy 0
             0x26    4  Object ID, Parent ID, dummy 0, Stack ID
-            0x46    4  "
+            0x46    4  Object ID, Parent ID, dummy 0, Stack ID
             0x66    5  Object ID, Parent ID, dummy 0, Stack ID, Restore ID
 
             0x00    0  Nop
@@ -244,179 +241,59 @@ Offset  Size    Description
             These are Material/Polygon pairing commands, 4 bytes.
             The lower nibble of 2nd Paramter must be 5.
             0x04    3  Material ID, 05, Polygon ID
-            0x24    3  "
-            0x44    3  "
+            0x24    3  ...
+            0x44    3  ...
 
-        --- <b>Texture & Palette Offset</b>
-            0x00    2   Offset of <b>Texture Section</b> (relative to <b>Texture & Palette Offset</b>)
-            0x02    2   Offset of <b>Palette Section</b> (relative to <b>Texture & Palette Offset</b>)
+        --- Texture & Palette Offset
+            0x00    2   Offset of Texture Section (relative to Texture & Palette Offset)
+            0x02    2   Offset of Palette Section (relative to Texture & Palette Offset)
 
-        --- <b>Material</b>
-            --- <b>Material Header</b>
-                0x00    1   dummy 0
-                0x01    1   <b>No. of Material</b>
-                0x02    2   Size of <b>Material Header</b>
+        --- Material Section
 
-            --- <b>Unknown Section</b>
-                --- <b>Sub-Header</b>
-                    0x04    2   Size of <b>Sub-Header</b>
-                    0x06    2   Size of <b>Unknown Section</b>
-                    0x08    4   Constant = 0x0000017f (useless)
-                --- <b>Unknown Data</b> ( x No. of Material )
-                    0x1c    4   Unknown (useless)
-                    0x20    4   "
-                    0x24    4   "
-                    ...
+            struct Header;// Material Header: one Header object for each material
+            // The u32 'Data' for this Header is the offset of Material Definition
+            // The offset itself is relative to the start of this Material Section, see below
 
-            --- <b>Data Section: Offset</b>
-                --- <b>Sub-Header</b>
-                    0x00    2   Size of each <b>Data</b>, always = 4
-                    0x02    2   Size of <b>Data Section</b>
-                --- <b>Data</b> ( x No. of Material )
-                    0x04    4   Points to <b>Material Definition</b>, Offset is relative to <b>Material</b>, see below
-                    0x08    4   "
-                    0x0c    4   "
-                    ...
+            --- Texture Section
 
-            --- <b>Name Section</b> ( x No. of Material )
-                0x00    16  Name of Material
-                0x04    16  "
-                0x08    16  "
+                struct Header;// Texture Header: one Header object for each texture
+                // The u32 'Data' for this Header is like so:
+                // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
+                // 0x02    2   u16 ;// Amount of associated Materials (a texture can be in more than one material)
 
-            --- <b>Texture Section</b>
-                0x00    1   dummy 0
-                0x01    1   <b>No. of Texture</b>
-                0x02    2   Size of <b>Texture Header</b>
+            --- Palette Section
 
-                --- <b>Unknown Section</b>
-                    --- <b>Sub-Header</b>
-                        0x04    2   Size of <b>Sub-Header</b>
-                        0x06    2   Size of <b>Unknown Section</b>
-                        0x08    4   Constant = 0x0000017f (useless)
-                    --- <b>Unknown Data</b> ( x No. of Texture )
-                        0x1c    4   Unknown (useless)
-                        0x20    4   "
-                        0x24    4   "
-                        ...
+                struct Header;// Palette Header: one Header object for each palette
+                // The u32 'Data' for this Header is like so:
+                // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
+                // 0x02    2   u16 ;// Amount of associated Materials (a palette can be in more than one material)
 
-                --- <b>Data Section: Material/Texture pairing</b>
-                    --- <b>Sub-Header</b>
-                        0x00    2   Size of each <b>Data</b>, always = 4
-                        0x02    2   Size of <b>Data Section</b>
-                    --- <b>Data</b> ( x No. of Object )
-                        0x04    2   Offset of <b>Matching Data</b> (relative to <b>Texture & Palette Offset</b>)
-                        0x06    1   No. of associated Material (a texture can be paired up with more than one material)
-                        0x07    1   dummy 0
+            --- Material Definition (repeats * Amount of Materials)
+                ;// Usually 48 bytes for each material
 
-                        0x08    2   Offset of <b>Matching Data</b>
-                        0x0a    1   No. of associated Material
-                        0x0b    1   dummy 0
+        --- Polygon Section
 
-                        0x0c    2   Offset of <b>Matching Data</b>
-                        0x0e    1   No. of associated Material
-                        0x0f    1   dummy 0
+            struct Header;// Polygon Header: one Header object for each material
+            // The u32 'Data' for this Header is the offset of Polygon Definition
+            // The offset itself is relative to the start of this Polygon Section, see below
 
-                        ...
-
-                --- <b>Name Section</b> ( x No. of Texture )
-                    0x00    16  Name of Texture
-                    0x04    16  "
-                    0x08    16  "
-                    ...
-
-            --- <b>Palette Section</b>
-                0x00    1   dummy 0
-                0x01    1   <b>No. of Palette</b>
-                0x02    2   Size of <b>Palette Header</b>
-
-                --- <b>Unknown Section</b>
-                    --- <b>Sub-Header</b>
-                        0x04    2   Size of <b>Sub-Header</b>
-                        0x06    2   Size of <b>Unknown Section</b>
-                        0x08    4   Constant = 0x0000017f (useless)
-                    --- <b>Unknown Data</b> ( x No. of Object )
-                        0x1c    4   Unknown (useless)
-                        0x20    4   "
-                        0x24    4   "
-                        ...
-
-                --- <b>Data Section: Material/Texture pairing</b>
-                    --- <b>Sub-Header</b>
-                        0x00    2   Size of each <b>Data</b>, always = 4
-                        0x02    2   Size of <b>Data Section</b>
-                    --- <b>Data</b> ( x No. of Object )
-                        0x04    2   Offset of <b>Matching Data</b> (relative to <b>Texture & Palette Offset</b>)
-                        0x06    1   No. of associated Material (a palette can be paired up with more than one material)
-                        0x07    1   dummy 0
-
-                        0x08    2   Offset of <b>Matching Data</b>
-                        0x0a    1   No. of associated Material
-                        0x0b    1   dummy 0
-
-                        0x0c    2   Offset of <b>Matching Data</b>
-                        0x0e    1   No. of associated Material
-                        0x0f    1   dummy 0
-
-                        ...
-
-                --- <b>Name Section</b> ( x No. of Palette )
-                    0x00    16  Name of Palette
-                    0x04    16  "
-                    0x08    16  "
-                    ...
-
-            --- <b>Material Definition</b> ( x No. of Material )
-                Usually 48 bytes for each material
-
-        --- <b>Polygon</b>
-            --- <b>Polygon Header</b>
-                0x00    1   dummy 0
-                0x01    1   <b>No. of Polygon</b>
-                0x02    2   Size of <b>Polygon Header</b>
-
-            --- <b>Unknown Section</b>
-                --- <b>Sub-Header</b>
-                    0x04    2   Size of <b>Sub-Header</b>
-                    0x06    2   Size of <b>Unknown Section</b>
-                    0x08    4   Constant = 0x0000017f (useless)
-                --- <b>Unknown Data</b> ( x No. of Polygon )
-                    0x1c    4   Unknown (useless)
-                    0x20    4   "
-                    0x24    4   "
-                    ...
-
-            --- <b>Data Section: Offset</b>
-                --- <b>Sub-Header</b>
-                    0x00    2   Size of each <b>Data</b>, always = 4
-                    0x02    2   Size of <b>Data Section</b>
-                --- <b>Data</b> ( x No. of Polygon )
-                    0x04    4   Points to <b>Polygon Definition</b>, Offset is relative to <b>Polygon</b>, see below
-                    0x08    4   "
-                    0x0c    4   "
-                    ...
-
-            --- <b>Name Section</b> ( x No. of Polygon )
-                0x00    16  Name of Polygon
-                0x04    16  "
-                0x08    16  "
-                ...
-
-            --- <b>Polygon Definition</b> ( x No. of Polygon )
+            --- Polygon Definition (repeats * Amount of Polygons)
                 0x00    4
                 0x04    4
-                0x08    4   Points to <b>Display List</b>, Offset is relative to <b>Polygon Definition</b>, see below
+                0x08    4   Points to Display List, Offset is relative to Polygon Definition, see below
                 0x0c    4   Size of Display List
 
                 0x10    4
                 0x14    4
-                0x18    4   Points to <b>Display List</b>
+                0x18    4   Points to Display List
                 0x1c    4   Size of Display List
 
                 ...
 
-            --- <b>Display List</b>
-                The Display List is actually packed geometry command. See <a href="http://www.akkit.org/info/gbatek.htm#ds3dvideo">DStek</a> for more info.
+            --- Display List
+                The Display List is actually packed geometry command. See [DStek](http://www.akkit.org/info/gbatek.htm#ds3dvideo) for more info.
 
-    --- <b>Model 2</b>
+    --- Model 2
         ...
-</pre>
+};
+```
