@@ -348,10 +348,11 @@ struct Nitro_Header;// File identifier is 'BTX0' (Basic Texture)
 
 typedef struct Block_TEX0
 {
+    0x00    4   u32 ;// Block identifier: 'TEX0' (Texture Block)
+    0x04    4   u32 ;// Block size
+
     --- Texture Header
 
-        0x00    4   u32 ;// Block identifier: 'TEX0' (Texture Block)
-        0x04    4   u32 ;// Block size
         0x08    4   u32 ;// Padding (= 0)
         0x0C    2   u16 ;// Texture Data Size (bitshift << 3)
         0x0E    2   u16 ;// Texture Info Offset (0x3C)
@@ -374,13 +375,16 @@ typedef struct Block_TEX0
 
         struct Header;// Texture Header: one Header object for each texture
         {// The u32 'Data' for this Header is like so:
-            0x00    2   u16 ;// (bitshift << 3) Texture Offset, relative to the start of Texture Info Section
-            0x02    2   u16 ;// Parameters -
-            // The format is (xxCFFFHHHWWWxxxx), where:
-            //      C = Palette ID
-            //      F = Format (0-7)
-            //      H = Height (8 << Height)
-            //      W = Width (8 << Width)
+            0x00    2   u16 ;// (bitshift << 3) Texture Offset, relative to the start of Texture Data
+            0x02    2   u16 ;// Parameters
+            // The format is:
+            // bit:  15..............0
+            //    0 b --CFFFHHHWWW----
+            // where:
+            // C = Palette ID
+            // F = Format (0-7)
+            // H = Height (8 << Height)
+            // W = Width (8 << Width)
             // 
             // To Calculate the Data Size of a Texture:
             // Bit Depth = Format:<0, 8, 2, 4, 8, 2, 8, 16>
@@ -406,6 +410,82 @@ typedef struct Block_TEX0
     --- Compressed Texture Info Data Section
 
     --- Palette Data Section
+
+};
+```
+
+---
+
+<table width=100% bgcolor=#d0d0d0><tr><td>
+<h2><a name="nsbtx">3. NSBCA Format</a></h2>
+</td></tr></table>
+
+The NSBCA file format stores character skeletal animation data.
+
+<h3>3.1 'JNT0' Block</h3>
+
+The 'JNT0' Block can be found in NSBCA files, it stores bone/joint animation data.
+
+```c
+NSBCA
+-----
+
+struct Nitro_Header;// File identifier is 'BCA0' (Basic Character Animation)
+
+typedef struct Block_JNT0
+{
+    0x00    4   u32 ;// Block identifier: 'JNT0' (Joint Block)
+    0x04    4   u32 ;// Block size
+
+    struct Header;// Joint Header: one Header object for each joint
+    {// The 'Data' for this Header is like so:
+        0x00    4   u32 ;// The offset of Joint_1, relative to the start of Block_JNT0
+    }
+
+    --- Joint Section (repeats * Amount of Objects)
+
+        0x00    4   u32 ;// Magic Stamp 'J.AC' (Joint Animation Content ?)
+        0x04    2   u16 ;// Amount of Frames        
+        0x06    2   u16 ;// Amount of Objects being animated. Should equal to the number of Objects in a model.
+        0x08    4   u32 ;// Unknown  
+        0x0C    4   u32 ;// Offset to Offset1 chunk. Relative to start of this block.
+        0x10    4   u32 ;// Offset to Offset2 chunk. Relative to start of this block.
+
+        0x14    4   u32 ;// Object Info Offset (repeats * Amount of Objects), relative to start of this Joint Section.
+
+        --- Object Info - Repeats * Number of Objects
+            0x00    2   u16 ;// Flag - Indicates what sort of Transformations are applied.
+            // The format is:
+            // bit:  15..............0
+            //    0 b --zyx-Sr-RZYX-T-
+            // T is Translation
+            // R is Rotation
+            // S is Scale
+            // If these bits are cleared, transformation data follows.
+            //  X, Y, Z, r, x, y, z are flags that identify how the data is stored.
+            0x02    1   u32 ;// Unknown
+            0x03    1   u32 ;// ID Number
+
+        --- Transformation Info (Translation XYZ, Rotation, Scale XYZ) when set
+
+            0x00    4   u32 ;// Actual value.
+
+        --- Transformation Info (Translation XYZ, Rotation, Scale XYZ) when cleared
+
+            0x00    2   u16 ;// Unknown - typically 0.
+            0x02    2   u16 ;// Unknown 
+            0x04    4   u32 ;// Offset to data. Relative to end Object Info Header (Object Info Offset + 4).
+
+    --- Offset1 Chunk - Repeats until Offset2
+
+        0x00    2   u16 ;// I've seen 36, 32 & 0.
+        0x02    2   s16 ;// Unknown
+        0x04    2   s16 ;// Unknown
+
+    --- Offset2 Chunk - Repeats until end of file
+
+        // All transformation offsets point somewhere in this section.
+        // It's clearly broken up into parts (Translation, Rotation & Scale) however I'm not totally sure how data is store in here yet.
 
 };
 ```
