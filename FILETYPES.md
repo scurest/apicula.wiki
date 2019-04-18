@@ -114,8 +114,8 @@ typedef struct Header
             0x00    2   u16 ;// Size of each Data entry, always = 4
             0x02    2   u16 ;// Size of this Data Info Section
         --- Data (repeats * Amount of objects)
-            0x04    4   u32 ;// The data stored here depends on where this header struct is used
-            0x08    4   u32 ;// ...
+            0x04    n   ??? ;// The Data stored here is used for several different things, explained when used.
+            0x04+n  n   ??? ;// ...
             etc
 
     --- Name Section (repeats * Amount of objects)
@@ -151,8 +151,9 @@ typedef struct Block_MDL0
     0x04    4   u32 ;// Block size
 
     struct Header;// Model Header: one Header object for each model
-    // The u32 'Data' for this Header is the offset of Model_1
-    // The offset itself is relative to the start of 'MDL0' Block, see below
+    {// The 'Data' for this Header is like so:
+        0x00    4   u32 ;// The offset of Model_1, relative to the start of Block_MDL0
+    }
 
     --- Model_1 (All offsets are relative to this Model_1 section)
 
@@ -185,9 +186,10 @@ typedef struct Block_MDL0
         0x38    4   u32 ;// Runtime use data
         0x3C    4   u32 ;// Runtime use data
 
-        struct Header;// Object Header: one Header object for each 'Object'
-        // The u32 'Data' for this Header is the offset of Object Definition
-        // The offset itself is relative to the start of the start of this Object Header, see below
+        struct Header;// Object Header: one Header object for each Polygonal Object
+        {// The 'Data' for this Header is like so:
+            0x00    4   u32 ;// The offset of Object Definition, relative to the start of this Object Header
+        }
 
         --- Object Definition (repeats * Amount of objects)
 
@@ -213,7 +215,12 @@ typedef struct Block_MDL0
             //          0x04    4   s32 ;// Scale X (signed fixed point 1.3.12)
             //          0x08    4   s32 ;// Scale Y (signed fixed point 1.3.12)
             //          0x0C    4   s32 ;// Scale Z (signed fixed point 1.3.12)
-            // P:  if set, Pivot exists- so 4 bytes follow:
+            // P:  if = 0 and R = 0, then 16 bytes follow:
+            //          0x00    4   s32 ;// Rotation A
+            //          0x04    4   s32 ;// Rotation B
+            //          0x08    4   s32 ;// Rotation C
+            //          0x0C    4   s32 ;// Rotation D
+            //     if set, Pivot exists- so 4 bytes follow:
             //          0x04    2   s16 ;// value A (signed fixed point 1.3.12)
             //          0x06    2   s16 ;// value B (signed fixed point 1.3.12)
             //     NNNN = Pivot matrix type (0..8)
@@ -228,7 +235,6 @@ typedef struct Block_MDL0
             //     6:  | 0  A  B|  7:  | A  0  B|  8:  | A  B  0|
             //         | 0  B -A|      | B  0 -A|      | B -A  0|
             //         | 1  0  0|      | 0  1  0|      | 0  0  1|
-            //     if = 0, then ??
 
         --- Bone/Skeleton Section
 
@@ -270,22 +276,25 @@ typedef struct Block_MDL0
         --- Material Section
 
             struct Header;// Material Header: one Header object for each material
-            // The u32 'Data' for this Header is the offset of Material Definition
-            // The offset itself is relative to the start of this Material Section, see below
+            {// The 'Data' for this Header is like so:
+                0x00    4   u32 ;// The offset of Material Definition, relative to the start of this Material Section
+            }
 
             --- Texture Section
 
                 struct Header;// Texture Header: one Header object for each texture
-                // The u32 'Data' for this Header is like so:
-                // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
-                // 0x02    2   u16 ;// Amount of associated Materials (a texture can be in more than one material)
+                {// The u32 'Data' for this Header is like so:
+                    0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
+                    0x02    2   u16 ;// Amount of associated Materials (a texture can be in more than one material)
+                }
 
             --- Palette Section
 
                 struct Header;// Palette Header: one Header object for each palette
-                // The u32 'Data' for this Header is like so:
-                // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
-                // 0x02    2   u16 ;// Amount of associated Materials (a palette can be in more than one material)
+                {// The u32 'Data' for this Header is like so:
+                    0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
+                    0x02    2   u16 ;// Amount of associated Materials (a palette can be in more than one material)
+                }
 
             --- Material Definition (repeats * Amount of Materials)
                 ;// Usually 48 bytes for each material
@@ -293,8 +302,9 @@ typedef struct Block_MDL0
         --- Polygon Section
 
             struct Header;// Polygon Header: one Header object for each material
-            // The u32 'Data' for this Header is the offset of Polygon Definition
-            // The offset itself is relative to the start of this Polygon Section, see below
+            {// The 'Data' for this Header is like so:
+                0x00    4   u32 ;// The offset of Polygon Definition, relative to the start of this Polygon Section
+            }
 
             --- Polygon Definition (repeats * Amount of Polygons)
 
@@ -325,6 +335,8 @@ typedef struct Block_MDL0
 <table width=100% bgcolor=#d0d0d0><tr><td>
 <h2><a name="nsbtx">2. NSBTX Format</a></h2>
 </td></tr></table>
+
+The NSBTX file format stores texture image and palette information.
 
 ```c
 NSBTX
@@ -359,14 +371,31 @@ typedef struct Block_TEX0
     --- Texture Info Section
 
         struct Header;// Texture Header: one Header object for each texture
-        // The u32 'Data' for this Header is like so:
-        //
+        {// The u32 'Data' for this Header is like so:
+            0x00    2   u16 ;// (bitshift << 3) Texture Offset, relative to the start of Texture Info Section
+            0x02    2   u16 ;// Parameters -
+            // The format is (xxCFFFHHHWWWxxxx), where:
+            //      C = Palette ID
+            //      F = Format (0-7)
+            //      H = Height (8 << Height)
+            //      W = Width (8 << Width)
+            // 
+            // To Calculate the Data Size of a Texture:
+            // Bit Depth = Format:<0, 8, 2, 4, 8, 2, 8, 16>
+            // Width * Height * BitDepth / 8
+            0x04    1   u8  ;// Width (should match W << 3)
+            0x05    1   u8  ;// Unknown (is 0x00 or 0x80)
+            0x06    1   u8  ;// Height? (can be 0, 1, 2, 4, 8)
+            0x07    1   u8  ;// Unknown (is 0x80)    
+        }
 
     --- Palette Info Section
 
         struct Header;// Palette Header: one Header object for each palette
-        // The u32 'Data' for this Header is like so:
-        //
+        {// The u32 'Data' for this Header is like so:
+            0x00    2   u16 ;// (bitshift << 3) Palette Offset, relative to the start of Palette Data
+            0x00    2   u16 ;// Unknown (is 0 or 1)
+        }
 
     --- Texture Data Section
 
