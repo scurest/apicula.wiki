@@ -1,6 +1,6 @@
 # Importing: Maya common issues
 
-All of the MEL scripts provided on this page (and more) are available in this [custom button shelf](),
+All of the MEL scripts provided on this page (and more) are available in this [custom button shelf](https://github.com/LexouDuck/MayaUtilities),
 which you may find to be a useful time-saver if you are going to be importing models often.
 
 ---
