@@ -31,6 +31,10 @@
 <ul>
 	<li>2.1 'TEX0' Block</li>
 </ul></p>
+<p><a href="#nsbca">3. NSBCA</a></p>
+<ul>
+	<li>3.1 'JNT0' Block</li>
+</ul></p>
 
 
 ---
@@ -417,7 +421,7 @@ typedef struct Block_TEX0
 ---
 
 <table width=100% bgcolor=#d0d0d0><tr><td>
-<h2><a name="nsbtx">3. NSBCA Format</a></h2>
+<h2><a name="nsbca">3. NSBCA Format</a></h2>
 </td></tr></table>
 
 The NSBCA file format stores character skeletal animation data.
