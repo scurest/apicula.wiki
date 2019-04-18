@@ -9,6 +9,7 @@
 <ul>
 	<li>11 August 2007 - First published by kiwi.ds@gmail.com</li>
 	<li>16 April 2019 - Published on the apicula github wiki</li>
+	<li>19 April 2019 - Added information from LowLines' ConsoleTool doc</li>
 </ul></p>
 
 ---
