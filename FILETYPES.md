@@ -26,7 +26,10 @@
 <p><a href="#nsbmd">1. NSBMD</a></p>
 <ul>
 	<li>1.1 'MDL0' Block</li>
-	<li>1.2 'TEX0' Block</li>
+</ul></p>
+<p><a href="#nsbtx">2. NSBTX</a></p>
+<ul>
+	<li>2.1 'TEX0' Block</li>
 </ul></p>
 
 
@@ -129,13 +132,12 @@ typedef struct Header
 </td></tr></table>
 
 <p>It has one or two blocks - 'MDL0' and 'TEX0'.</p>
-<p>'MDL0' block is almost always at offset 0x14 (depending on how many <b>block_offset</b>s there are)</p>
-<p>This block is followed by a 'TEX0' block, if there is one.</p>
+<p>'MDL0' block is usually found at offset 0x14 (depending on how many <b>block_offset</b>s there are before it)</p>
+<p>The 'MDL0' block can potentially be followed by a 'TEX0' block, or otherwise the 'TEX0' block is defined in an external NSBTX file.</p>
 
 <h3>1.1 'MDL0' Block</h3>
 
-Assume there are 2 Models
-
+Assuming there are 2 Models (Model_1 and Model_2), the file structure would be:
 
 ```c
 NSBMD
@@ -148,162 +150,231 @@ typedef struct Block_MDL0
     0x00    4   u32 ;// Block identifier: 'MDL0' (Model Block)
     0x04    4   u32 ;// Block size
 
-    --- Model
+    struct Header;// Model Header: one Header object for each model
+    // The u32 'Data' for this Header is the offset of Model_1
+    // The offset itself is relative to the start of 'MDL0' Block, see below
 
-        struct Header;// Model Header: one Header object for each model
-        // The u32 'Data' for this Header is the offset of Model_1
-        // The offset itself is relative to the start of 'MDL0' Block, see below
+    --- Model_1 (All offsets are relative to this Model_1 section)
 
-        --- Model_1 (All offsets are relative to this Model_1 section)
-            0x00    4   u32 ;// Size of Model_1 (including these 4 bytes)
-            0x04    4   u32 ;// Offset of Additional Model Data
-            0x08    4   u32 ;// Offset of Texture & Palette Offset
-            0x0C    4   u32 ;// Offset of Display List Start
-            0x10    4   u32 ;// Offset of Display List End
-            0x14    1   ;// Unknown
-            0x15    1   ;// Unknown
-            0x16    1   ;// Unknown
-            0x17    1   u8  ;// Amount of Objects
-            0x18    1   u8  ;// Amount of Materials
-            0x19    1   u8  ;// Amount of Polygons
-            0x20    4   ;// Unknown
-            0x24    2   u8  ;// Amount of Vertices
-            0x26    2   u8  ;// Amount of Surfaces
-            0x28    2   u8  ;// Amount of Triangles
-            0x2A    2   u8  ;// Amount of Quads
-            0x2C    2   s16 ;// Bounding box X (signed fixed point 1.3.12)
-            0x2E    2   s16 ;// Bounding box Y (signed fixed point 1.3.12)
-            0x30    2   s16 ;// Bounding box Z (signed fixed point 1.3.12)
-            0x32    2   s16 ;// Bounding box Width  (signed fixed point 1.3.12)
-            0x34    2   s16 ;// Bounding box Height (signed fixed point 1.3.12)
-            0x36    2   s16 ;// Bounding box Depth  (signed fixed point 1.3.12)
-            0x38    4   Runtime use
-            0x3C    4   Runtime use
+        0x00    4   u32 ;// Size of Model_1 (including these 4 bytes)
+        0x04    4   u32 ;// Offset of Additional Model Data
+        0x08    4   u32 ;// Offset of Texture & Palette Offset
+        0x0C    4   u32 ;// Offset of Display List Start
+        0x10    4   u32 ;// Offset of Display List End
 
-            struct Header;// Object Header: one Header object for each 'Object'
-            // The u32 'Data' for this Header is the offset of Object Definition
-            // The offset itself is relative to the start of the start of this Object Header, see below
+        0x14    1   u8  ;// Unknown
+        0x15    1   u8  ;// Unknown
+        0x16    1   u8  ;// Unknown
 
-            --- Object Definition (repeats * Amount of objects)
-                In each definition:
-                0x00    1   u8  ;// Transform Flag byte
-                0x01    1   u8  ;// Unknown
-                0x02    1   u8  ;// Unknown
-                0x03    1   u8  ;// Unknown
+        0x17    1   u8  ;// Amount of Objects
+        0x18    1   u8  ;// Amount of Materials
+        0x19    1   u8  ;// Amount of Polygons
+        0x20    4   u32 ;// Unknown
+        0x24    2   u8  ;// Amount of Vertices
+        0x26    2   u8  ;// Amount of Surfaces
+        0x28    2   u8  ;// Amount of Triangles
+        0x2A    2   u8  ;// Amount of Quads
 
-                // The Transform Flag byte is set up like so:
-                //     bits: 7.......0
-                //        0b NNNN PSRT
-                //
-                // T:  if set, Translation = Identity (No Translation)
-                //     if = 0, then 12 bytes follow:
-                //          0x04    4   s32 ;// Translation X (signed fixed point 1.3.12)
-                //          0x08    4   s32 ;// Translation Y (signed fixed point 1.3.12)
-                //          0x0C    4   s32 ;// Translation Z (signed fixed point 1.3.12)
-                // R:  if set, Rotation = Zero (No Rotation)
-                //     if = 0, then depends on the 'P' bit.
-                // S:  if set, Scale = Identity (No Scale)
-                //     if = 0, then 12 bytes follow:
-                //          0x04    4   s32 ;// Scale X (signed fixed point 1.3.12)
-                //          0x08    4   s32 ;// Scale Y (signed fixed point 1.3.12)
-                //          0x0C    4   s32 ;// Scale Z (signed fixed point 1.3.12)
-                // P:  if set, Pivot exists- so 4 bytes follow:
-                //          0x04    2   s16 ;// value A (signed fixed point 1.3.12)
-                //          0x06    2   s16 ;// value B (signed fixed point 1.3.12)
-                //     NNNN = Pivot matrix type (0..8)
-                //     0:  | 1  0  0|  1:  | 0  1  0|  2:  | 0  0  1|
-                //         | 0  A  B|      | A  0  B|      | A  B  0|
-                //         | 0  B -A|      | B  0 -A|      | B -A  0|
-                //
-                //     3:  | 0  A  B|  4:  | A  0  B|  5:  | A  B  0|
-                //         | 1  0  0|      | 0  1  0|      | 0  0  1|
-                //         | 0  B -A|      | B  0 -A|      | B -A  0|
-                //
-                //     6:  | 0  A  B|  7:  | A  0  B|  8:  | A  B  0|
-                //         | 0  B -A|      | B  0 -A|      | B -A  0|
-                //         | 1  0  0|      | 0  1  0|      | 0  0  1|
-                //     if = 0, then ??
+        0x2C    2   s16 ;// Bounding box X (signed fixed point 1.3.12)
+        0x2E    2   s16 ;// Bounding box Y (signed fixed point 1.3.12)
+        0x30    2   s16 ;// Bounding box Z (signed fixed point 1.3.12)
+        0x32    2   s16 ;// Bounding box Width  (signed fixed point 1.3.12)
+        0x34    2   s16 ;// Bounding box Height (signed fixed point 1.3.12)
+        0x36    2   s16 ;// Bounding box Depth  (signed fixed point 1.3.12)
 
-            --- Bone/Skeleton Section
-                0x00    ?   definitions;// Each definition consists of 1 Command Byte + Parameters. Each Parameter is 1 byte.
-                // 
-                // Command  Params  Description
-                // 0x06     3       params: Object ID, Parent ID, dummy 0
-                // 0x26     4       params: Object ID, Parent ID, dummy 0, Stack ID
-                // 0x46     4       params: Object ID, Parent ID, dummy 0, Stack ID
-                // 0x66     5       params: Object ID, Parent ID, dummy 0, Stack ID, Restore ID
-                // 
-                // 0x00     0       NOP (empty command)
-                // 0x01     0       End of Bone/Skeleton Section
-                // 0x02     2       params: Node ID, Visibility
-                // 0x03     1       Set Polygon Stack ID?
-                // 0x04     3       params: Material ID, 0x5, Polygon ID
-                // 0x05     1       ??
-                // 0x06     3       params: Object ID, Parent ID, Dummy 0
-                // 0x07     1       ??
-                // 0x08     1       ??
-                // 0x09     8       ??
-                // 
-                // 0x0B     0       BEGIN (indicate begin of Polygon/Material pairing)
-                // 0x2B     0       END (indicate end of Polygon/Material pairing)
-                // 
-                // These are Material/Polygon pairing commands, 4 bytes.
-                // The lower nibble of 2nd Paramter must be 5.
-                // 0x04     3       Material ID, 05, Polygon ID
-                // 0x24     3       ...
-                // 0x44     3       ...
+        0x38    4   u32 ;// Runtime use data
+        0x3C    4   u32 ;// Runtime use data
 
-            --- Texture & Palette Offset
-                0x00    2   u16 ;// Offset of Texture Section (relative to Texture & Palette Offset)
-                0x02    2   u16 ;// Offset of Palette Section (relative to Texture & Palette Offset)
+        struct Header;// Object Header: one Header object for each 'Object'
+        // The u32 'Data' for this Header is the offset of Object Definition
+        // The offset itself is relative to the start of the start of this Object Header, see below
 
-            --- Material Section
+        --- Object Definition (repeats * Amount of objects)
 
-                struct Header;// Material Header: one Header object for each material
-                // The u32 'Data' for this Header is the offset of Material Definition
-                // The offset itself is relative to the start of this Material Section, see below
+            In each definition:
+            0x00    1   u8  ;// Transform Flag byte
+            0x01    1   u8  ;// Unknown
+            0x02    1   u8  ;// Unknown
+            0x03    1   u8  ;// Unknown
 
-                --- Texture Section
+            // The Transform Flag byte is set up like so:
+            //     bits: 7.......0
+            //        0b NNNN PSRT
+            //
+            // T:  if set, Translation = Identity (No Translation)
+            //     if = 0, then 12 bytes follow:
+            //          0x04    4   s32 ;// Translation X (signed fixed point 1.3.12)
+            //          0x08    4   s32 ;// Translation Y (signed fixed point 1.3.12)
+            //          0x0C    4   s32 ;// Translation Z (signed fixed point 1.3.12)
+            // R:  if set, Rotation = Zero (No Rotation)
+            //     if = 0, then depends on the 'P' bit.
+            // S:  if set, Scale = Identity (No Scale)
+            //     if = 0, then 12 bytes follow:
+            //          0x04    4   s32 ;// Scale X (signed fixed point 1.3.12)
+            //          0x08    4   s32 ;// Scale Y (signed fixed point 1.3.12)
+            //          0x0C    4   s32 ;// Scale Z (signed fixed point 1.3.12)
+            // P:  if set, Pivot exists- so 4 bytes follow:
+            //          0x04    2   s16 ;// value A (signed fixed point 1.3.12)
+            //          0x06    2   s16 ;// value B (signed fixed point 1.3.12)
+            //     NNNN = Pivot matrix type (0..8)
+            //     0:  | 1  0  0|  1:  | 0  1  0|  2:  | 0  0  1|
+            //         | 0  A  B|      | A  0  B|      | A  B  0|
+            //         | 0  B -A|      | B  0 -A|      | B -A  0|
+            //
+            //     3:  | 0  A  B|  4:  | A  0  B|  5:  | A  B  0|
+            //         | 1  0  0|      | 0  1  0|      | 0  0  1|
+            //         | 0  B -A|      | B  0 -A|      | B -A  0|
+            //
+            //     6:  | 0  A  B|  7:  | A  0  B|  8:  | A  B  0|
+            //         | 0  B -A|      | B  0 -A|      | B -A  0|
+            //         | 1  0  0|      | 0  1  0|      | 0  0  1|
+            //     if = 0, then ??
 
-                    struct Header;// Texture Header: one Header object for each texture
-                    // The u32 'Data' for this Header is like so:
-                    // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
-                    // 0x02    2   u16 ;// Amount of associated Materials (a texture can be in more than one material)
+        --- Bone/Skeleton Section
 
-                --- Palette Section
+            0x00    ?   definitions;
 
-                    struct Header;// Palette Header: one Header object for each palette
-                    // The u32 'Data' for this Header is like so:
-                    // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
-                    // 0x02    2   u16 ;// Amount of associated Materials (a palette can be in more than one material)
+            // Each definition consists of 1 Command Byte + Parameters. Each Parameter is 1 byte.
+            // 
+            // Command  Params  Description
+            // 0x06     3       params: Object ID, Parent ID, dummy 0
+            // 0x26     4       params: Object ID, Parent ID, dummy 0, Stack ID
+            // 0x46     4       params: Object ID, Parent ID, dummy 0, Stack ID
+            // 0x66     5       params: Object ID, Parent ID, dummy 0, Stack ID, Restore ID
+            // 
+            // 0x00     0       NOP (empty command)
+            // 0x01     0       End of Bone/Skeleton Section
+            // 0x02     2       params: Node ID, Visibility
+            // 0x03     1       Set Polygon Stack ID?
+            // 0x04     3       params: Material ID, 0x5, Polygon ID
+            // 0x05     1       ??
+            // 0x06     3       params: Object ID, Parent ID, Dummy 0
+            // 0x07     1       ??
+            // 0x08     1       ??
+            // 0x09     8       ??
+            // 
+            // 0x0B     0       BEGIN (indicate begin of Polygon/Material pairing)
+            // 0x2B     0       END (indicate end of Polygon/Material pairing)
+            // 
+            // These are Material/Polygon pairing commands, 4 bytes.
+            // The lower nibble of 2nd Paramter must be 5.
+            // 0x04     3       Material ID, 05, Polygon ID
+            // 0x24     3       ...
+            // 0x44     3       ...
 
-                --- Material Definition (repeats * Amount of Materials)
-                    ;// Usually 48 bytes for each material
+        --- Texture & Palette Offset
 
-            --- Polygon Section
+            0x00    2   u16 ;// Offset of Texture Section (relative to Texture & Palette Offset)
+            0x02    2   u16 ;// Offset of Palette Section (relative to Texture & Palette Offset)
 
-                struct Header;// Polygon Header: one Header object for each material
-                // The u32 'Data' for this Header is the offset of Polygon Definition
-                // The offset itself is relative to the start of this Polygon Section, see below
+        --- Material Section
 
-                --- Polygon Definition (repeats * Amount of Polygons)
-                    0x00    4   u32 ;// 
-                    0x04    4   u32 ;// 
-                    0x08    4   u32 ;// Points to Display List, Offset is relative to Polygon Definition, see below
-                    0x0c    4   u32 ;// Size of Display List
+            struct Header;// Material Header: one Header object for each material
+            // The u32 'Data' for this Header is the offset of Material Definition
+            // The offset itself is relative to the start of this Material Section, see below
 
-                    0x10    4   u32 ;// 
-                    0x14    4   u32 ;// 
-                    0x18    4   u32 ;// Points to Display List
-                    0x1c    4   u32 ;// Size of Display List
+            --- Texture Section
 
-                    ...
+                struct Header;// Texture Header: one Header object for each texture
+                // The u32 'Data' for this Header is like so:
+                // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
+                // 0x02    2   u16 ;// Amount of associated Materials (a texture can be in more than one material)
 
-                --- Display List
-                    The Display List is actually packed geometry command.
-                    See [DStek](http://www.akkit.org/info/gbatek.htm#ds3dvideo) for more info.
+            --- Palette Section
+
+                struct Header;// Palette Header: one Header object for each palette
+                // The u32 'Data' for this Header is like so:
+                // 0x00    2   u16 ;// Offset of Matching Data (relative to Texture & Palette Offset)
+                // 0x02    2   u16 ;// Amount of associated Materials (a palette can be in more than one material)
+
+            --- Material Definition (repeats * Amount of Materials)
+                ;// Usually 48 bytes for each material
+
+        --- Polygon Section
+
+            struct Header;// Polygon Header: one Header object for each material
+            // The u32 'Data' for this Header is the offset of Polygon Definition
+            // The offset itself is relative to the start of this Polygon Section, see below
+
+            --- Polygon Definition (repeats * Amount of Polygons)
+
+                0x00    4   u32 ;// 
+                0x04    4   u32 ;// 
+                0x08    4   u32 ;// Offset of Display List, relative to Polygon Definition, see below
+                0x0c    4   u32 ;// Size of Display List
+
+                0x10    4   u32 ;// 
+                0x14    4   u32 ;// 
+                0x18    4   u32 ;// Offset of Display List, relative to Polygon Definition, see below
+                0x1c    4   u32 ;// Size of Display List
+
+                ...
+
+            --- Display List
+                // The Display List is actually packed geometry command.
+                // See the DStek specification for more information:
+                // http://www.akkit.org/info/gbatek.htm#ds3dvideo
 
     --- Model_2
         ...
+};
+```
+
+---
+
+<table width=100% bgcolor=#d0d0d0><tr><td>
+<h2><a name="nsbtx">2. NSBTX Format</a></h2>
+</td></tr></table>
+
+```c
+NSBTX
+-----
+
+struct Nitro_Header;// File identifier is 'BTX0' (Basic Texture)
+
+typedef struct Block_TEX0
+{
+    --- Texture Header
+
+        0x00    4   u32 ;// Block identifier: 'TEX0' (Texture Block)
+        0x04    4   u32 ;// Block size
+        0x08    4   u32 ;// Padding (= 0)
+        0x0C    2   u16 ;// Texture Data Size (bitshift << 3)
+        0x0E    2   u16 ;// Texture Info Offset (0x3C)
+
+        0x10    4   u32 ;// Padding (= 0) 
+        0x14    4   u32 ;// Texture Data Offset
+        0x18    4   u32 ;// Padding (= 0) 
+        0x1C    2   u16 ;// Compressed Texture Data Size (bitshift << 3)
+        0x1E    2   u16 ;// Compressed Texture Info Offset (0x3C)
+
+        0x20    4   u32 ;// Padding (= 0)
+        0x24    4   u32 ;// Compressed Texture Data Offset
+        0x28    4   u32 ;// Compressed Texture Info Data Offset
+        0x2C    4   u32 ;// Padding (= 0)
+        0x30    4   u32 ;// Palette Data Size (bitshift << 3)
+        0x34    4   u32 ;// Palette Info Offset
+        0x38    4   u32 ;// Palette Data Offset
+
+    --- Texture Info Section
+
+        struct Header;// Texture Header: one Header object for each texture
+        // The u32 'Data' for this Header is like so:
+        //
+
+    --- Palette Info Section
+
+        struct Header;// Palette Header: one Header object for each palette
+        // The u32 'Data' for this Header is like so:
+        //
+
+    --- Texture Data Section
+
+    --- Compressed Texture Data Section
+
+    --- Compressed Texture Info Data Section
+
+    --- Palette Data Section
+
 };
 ```
