@@ -59,9 +59,9 @@ u32	4 bytes	// unsigned long
 text    n bytes // ASCII char string
 
 ;// The general format for every data field outlined here is:
-;// ------  ----  ---- ;// --------------------------
-;// Offset  Size  Type ;// Description
-;// ------  ----  ---- ;// --------------------------
+------  ----  ---- ;// --------------------------
+Offset  Size  Type ;// Description
+------  ----  ---- ;// --------------------------
 ```
 
 <h3>0.2 NDS Standard File Header</h3>
@@ -291,7 +291,8 @@ typedef struct Block_MDL0
                 ...
 
             --- Display List
-                The Display List is actually packed geometry command. See [DStek](http://www.akkit.org/info/gbatek.htm#ds3dvideo) for more info.
+                The Display List is actually packed geometry command.
+                See [DStek](http://www.akkit.org/info/gbatek.htm#ds3dvideo) for more info.
 
     --- Model 2
         ...
