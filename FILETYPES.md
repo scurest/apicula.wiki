@@ -47,7 +47,7 @@ Most 3D models found in Nintendo DS games use the following set of Nitro files:
 
 <h3>0.1 Terminology</h3>
 File format is explained in C-style struct declaration.
-The following types of variable are used:
+The following types of variables are used:
 
 ```c
 s8	1 byte	// signed char
@@ -59,7 +59,7 @@ u32	4 bytes	// unsigned long
 ```
 
 <h3>0.2 NDS Standard File Header</h3>
-Many files (besides sound-related) found in DS game rom share this header structure:
+Many files (besides sound-related) found in DS ROMs share this header structure:
 
 ```c
 typedef struct	tagNdsStdFile
@@ -103,29 +103,32 @@ Offset  Size    Description
 
     --- <b>Header</b>
         0x08    1   dummy 0
-        0x09    1   No. of Model
-        0x0a    2   Size of this Header
+        0x09    1   Amount of objects
+        0x0a    2   Size of this <b>Header</b>
 
         --- <b>Unknown Section</b>
             --- <b>Sub-Header</b>
-                0x0c    2   Size of <b>Sub-Header</b>, always = 8
-                0x0e    2   Size of <b>Unknown Section</b>
+                0x0c    2   Size of this <b>Sub-Header</b>, always = 8
+                0x0e    2   Size of this <b>Unknown Section</b>
                 0x10    4   Constant = 0x0000017f (useless)
-            --- <b>Unknown Data</b> ( x No. of Model )
+            --- <b>Unknown Data</b> ( x Amount of objects )
                 0x14    4   Unknown (useless)
                 0x18    4   "
+                ...
 
         --- <b>Data Section: Offset</b>
             --- <b>Sub-Header</b>
-                0x1c    2   Size of each Data, always = 4
-                0x1e    2   Size of <b>Data Section</b>
-            --- <b>Data</b> ( x No. of Model )
+                0x1c    2   Size of each <b>Data</b> entry, always = 4
+                0x1e    2   Size of this <b>Data Section</b>
+            --- <b>Data</b> ( x Amount of objects )
                 0x20    4   Points to <b>Model 1</b>, Offset is relative to <b>'MDL0' Block</b>, see below
                 0x24    4   "
+                ...
 
-        --- <b>Name Section</b> ( x No. of Object )
+        --- <b>Name Section</b> ( x Amount of objects )
             0x28    16  Name of Model
             0x38    16  "
+            ...
 
     --- <b>Model 1</b> (All offsets are relative to Sub-Header i.e. 0x48)
         0x48    4   Size of <b>Model 1</b> (including this 4 bytes)
