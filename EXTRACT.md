@@ -47,7 +47,8 @@ do
 	tail -c+$OFFSET $f > $FILE.nsbmd
 done
 ```
-You can run this script by saving it to file called 'convert-nmdp.sh' for instance, and actually run it by doing `sh convert-nmdp.sh`, in the correct folder
+You can run this script by saving it to file called 'convert-nmdp.sh' for instance, and actually run it by doing `sh convert-nmdp.sh`, in the correct folder.
+
 (Note: for Windows users, shell scripts can be run by using a BASH-like shell for windows, like cygwin - or you could write a .bat DOS commandline script that does the same thing)
 
 ---
