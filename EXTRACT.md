@@ -43,7 +43,7 @@ do
 	FILE=$(basename -s .nmdp $f)
 	OFFSET=$(strings -a -t d $f | grep "BMD0" | rev | cut -d " " -f 2 | rev)
 	echo "Converting file: $f -> offset:$OFFSET"
-	let "i++"
+	let "OFFSET++"
 	tail -c+$OFFSET $f > $FILE.nsbmd
 done
 ```
