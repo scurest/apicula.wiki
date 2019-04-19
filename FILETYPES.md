@@ -36,6 +36,22 @@
 <ul>
 	<li>3.1 'JNT0' Block</li>
 </ul></p>
+<p><a href="#nsbtp">4. NSBTP</a></p>
+<ul>
+	<li>4.1 'PAT0' Block</li>
+</ul></p>
+<p><a href="#nsbta">5. NSBTA</a></p>
+<ul>
+	<li>5.1 'SRT0' Block</li>
+</ul></p>
+<p><a href="#nsbma">6. NSBMA</a></p>
+<ul>
+	<li>6.1 'MAT0' Block</li>
+</ul></p>
+<p><a href="#nsbva">7. NSBVA</a></p>
+<ul>
+	<li>7.1 'VIS0' Block</li>
+</ul></p>
 
 
 ---
@@ -45,13 +61,13 @@
 </td></tr></table>
 
 Most 3D models found in Nintendo DS games use the following set of Nitro files:
-- NSBMD (Nitro Model), which stores polygon models.
-- NSBTX (Nitro Texture), which stores texture image and palette data.
-- NSBCA (Nitro Character Animation), which stores skeletal animation data.
-- NSBTP (Nitro Texture Pattern anim), which stores texture-change animations.
-- NSBTA (Nitro Texture Animation), which stores UV-change animations.
-- NSBMA (Unknown)
-- NSBVA (Unknown)
+- `NSBMD` (Nitro Model), which stores polygon models.
+- `NSBTX` (Nitro Texture), which stores texture image and palette data.
+- `NSBCA` (Nitro Character Animation), which stores skeletal animation data.
+- `NSBTP` (Nitro Texture Pattern anim), which stores texture-change animations.
+- `NSBTA` (Nitro Texture Animation), which stores UV-change animations.
+- `NSBMA` (Unknown)
+- `NSBVA` (Unknown)
 
 <h3>0.1 Terminology</h3>
 File format is explained in C-style struct declaration.
@@ -492,5 +508,113 @@ typedef struct Block_JNT0
         // All transformation offsets point somewhere in this section.
         // It's clearly broken up into parts (Translation, Rotation & Scale) however I'm not totally sure how data is store in here yet.
 
+};
+```
+
+---
+
+<table width=100% bgcolor=#d0d0d0><tr><td>
+<h2><a name="nsbtp">4. NSBTP Format</a></h2>
+</td></tr></table>
+
+The NSBTP file format stores texture pattern animation data.
+
+<h3>4.1 'PAT0' Block</h3>
+
+The 'PAT0' Block can be found in NSBTP files, it stores pattern animation data.
+
+```c
+NSBTP
+-----
+
+struct Nitro_Header;// File identifier is 'BTP0' (Basic Texture Pattern animation)
+
+typedef struct Block_PAT0
+{
+    0x00    4   u32 ;// Block identifier: 'PAT0' (Pattern Block)
+    0x04    4   u32 ;// Block size
+
+    // Unknown beyond this point
+};
+```
+
+---
+
+<table width=100% bgcolor=#d0d0d0><tr><td>
+<h2><a name="nsbta">5. NSBTA Format</a></h2>
+</td></tr></table>
+
+The NSBTA file format stores texture animation data.
+
+<h3>5.1 'SRT0' Block</h3>
+
+The 'SRT0' Block can be found in NSBTA files, texture animation data.
+
+```c
+NSBTA
+-----
+
+struct Nitro_Header;// File identifier is 'BTA0' (Basic Texture Animation)
+
+typedef struct Block_SRT0
+{
+    0x00    4   u32 ;// Block identifier: 'SRT0' (??? Block)
+    0x04    4   u32 ;// Block size
+
+    // Unknown beyond this point
+};
+```
+
+---
+
+<table width=100% bgcolor=#d0d0d0><tr><td>
+<h2><a name="nsbma">6. NSBMA Format</a></h2>
+</td></tr></table>
+
+The NSBMA file format stores material animation data.
+
+<h3>6.1 'MAT0' Block</h3>
+
+The 'MAT0' Block can be found in NSBMA files, it stores material animation data.
+
+```c
+NSBMA
+-----
+
+struct Nitro_Header;// File identifier is 'BMA0' (Basic Material Animation)
+
+typedef struct Block_MAT0
+{
+    0x00    4   u32 ;// Block identifier: 'MAT0' (Material Block)
+    0x04    4   u32 ;// Block size
+
+    // Unknown beyond this point
+};
+```
+
+---
+
+<table width=100% bgcolor=#d0d0d0><tr><td>
+<h2><a name="nsbva">7. NSBVA Format</a></h2>
+</td></tr></table>
+
+The NSBVA file format stores general-purpose value animation data perhaps ..?
+
+<h3>7.1 'VIS0' Block</h3>
+
+The 'VIS0' Block can be found in NSBVA files, it stores value animation data perhaps ..?
+
+```c
+NSBVA
+-----
+
+struct Nitro_Header;// File identifier is 'BVA0' (Basic ??? Animation)
+
+typedef struct Block_VIS0
+{
+    0x00    4   u32 ;// Block identifier: 'VIS0' (??? Block)
+    0x04    4   u32 ;// Block size
+
+    // Unknown beyond this point
 };
 ```
