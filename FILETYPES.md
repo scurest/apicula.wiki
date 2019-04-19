@@ -23,6 +23,7 @@
 <ul>
 	<li>0.1 Terminology</li>
 	<li>0.2 NDS Standard File Header</li>
+	<li>0.3 Nitro Data Sub-header</li>
 </ul></p>
 <p><a href="#nsbmd">1. NSBMD</a></p>
 <ul>
@@ -68,8 +69,10 @@ Most 3D models found in Nintendo DS games use the following set of Nitro files:
 - `NSBTA` (Nitro Texture Animation), which stores UV-change animations.
 - `NSBMA` (Nitro Material Animation), which stores material-swap animations.
 - `NSBVA` (Unknown)
+---
 
-<h3>0.1 Terminology</h3>
+### 0.1 Terminology
+
 File format is explained in C-style struct declaration.
 The following types of variables are used:
 
@@ -88,8 +91,10 @@ Offset  Size  Type ;// Description
 ------  ----  ---- ;// --------------------------
 0x00    4     u32  ;// Example
 ```
+---
 
-<h3>0.2 NDS Standard File Header</h3>
+### 0.2 Nitro Standard File Header
+
 Many files (besides sound-related) found in DS ROMs share this header structure:
 
 ```c
@@ -102,12 +107,17 @@ typedef struct Nitro_Header
     0x04    4   u32 ;// Magic stamp: is either 0x0001FEFF or 0x0002FEFF
     0x08    4   u32 ;// Size of this file (including this struct)
     0x0C    2   u16 ;// Size of this structure (always 16)
+
     0x0E    2   u16 ;// Amount of Blocks
+    --- Offsets (repeats * Amount of Blocks)
+        0x00    4   u32 ;// Block offset #1
+        0x04    4   u32 ;// Block offset #2
+        etc
 };
 ```
+---
 
-<p>After this NDSSTDF header structure, there is <b>block_amount</b> of u32 offsets in sequence.
-These <b>block_offset</b>s are 4 bytes each.</p>
+### 0.3 General Data Sub-header
 
 In addition to the Standard File Header, the following format of "sub-header" is encountered often in NSB__ files:
 
@@ -146,7 +156,6 @@ typedef struct Header
         etc
 };
 ```
-
 ---
 
 <table width=100% bgcolor=#d0d0d0><tr><td>
