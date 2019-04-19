@@ -1,10 +1,14 @@
 # Extracting Nitro files with apicula
 
-apicula understands three kinds of Nitro containers
+apicula understands three kinds of Nitro containers:
 
 * `NSBMD` — container for models, and potentially textures and palettes
 * `NSBTX` — container for textures and palettes
 * `NSBCA` — container for skeletal animations
+* `NSBTP` — [partially supported] container for texture pattern animations
+* `NSBTA` — [not supported] container for texture animations
+* `NSBMA` — [not supported] container for material animations
+* `NSBVA` — [not supported] container for ??? animations
 
 apicula can search a file, such as a ROM, and extract all of these container files it can find within it.
 
