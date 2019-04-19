@@ -1,5 +1,6 @@
 # Importing: Blender common issues
 
+---
 
 ### There's only one animation
 
@@ -11,6 +12,7 @@ animation each.
 
 See [#9](https://github.com/scurest/apicula/issues/9).
 
+---
 
 ### Textures don't mirror/wrap properly
 
@@ -22,6 +24,7 @@ mode. You can set this manually under **Images** > **Image Mapping** >
 
 See [this post](https://www.vg-resource.com/thread-30547-post-639624.html#pid639624).
 
+---
 
 ### Vertex colors don't work
 
