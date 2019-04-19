@@ -11,6 +11,7 @@ The default Maya COLLADA importer (DAE_FBX) does not correctly support transpare
 
 It mistakenly sets the 'alpha is luminance' flag for the texture, making the assumption that it is a black & white 'alpha map' image.
 
+The following image shows how to modify this 'Alpha is luminance' flag:
 ![Alpha channel example](https://i.imgur.com/2H3TIoB.png)
 
 Alternatively, you can use this MEL script to do it for all the textures in the current scene:
