@@ -15,7 +15,7 @@ The following image shows how to modify this 'Alpha is luminance' flag:
 ![Alpha channel example](https://i.imgur.com/2H3TIoB.png)
 
 Alternatively, you can use this MEL script to do it for all the textures in the current scene:
-```MEL
+```js
 string $temp;
 string $files[] = `ls -type file`;
 for ($temp in $files)
@@ -38,7 +38,7 @@ You can set this manually from the Hypershade window, by selecting the "place2dT
 ![UV Mirroring example](https://i.imgur.com/52XvBLm.png)
 
 Alternatively, you can use this MEL script to mirror all texture UVs in the current scene:
-```MEL
+```js
 string $temp;
 string $textures[] = `ls -type place2dTexture`;
 for ($temp in $textures)
@@ -65,7 +65,7 @@ As such, the way to get this look in Maya is to select the mesh(es) in question,
 ![Maya vertex colors example](https://i.imgur.com/BS7BhE1.png)
 
 Alternatively, you can use this MEL script to do this for every mesh in the scene:
-```MEL
+```js
 string $temp;
 string $shapes[] = `ls -type shape`;
 for ($temp in $shapes)
