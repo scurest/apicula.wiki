@@ -64,9 +64,9 @@ Most 3D models found in Nintendo DS games use the following set of Nitro files:
 - `NSBMD` (Nitro Model), which stores polygon models.
 - `NSBTX` (Nitro Texture), which stores texture image and palette data.
 - `NSBCA` (Nitro Character Animation), which stores skeletal animation data.
-- `NSBTP` (Nitro Texture Pattern anim), which stores texture-change animations.
+- `NSBTP` (Nitro Texture Pattern anim), which stores texture-swap animations.
 - `NSBTA` (Nitro Texture Animation), which stores UV-change animations.
-- `NSBMA` (Unknown)
+- `NSBMA` (Nitro Material Animation), which stores material-swap animations.
 - `NSBVA` (Unknown)
 
 <h3>0.1 Terminology</h3>
@@ -86,6 +86,7 @@ text    n bytes // ASCII char string
 ------  ----  ---- ;// --------------------------
 Offset  Size  Type ;// Description
 ------  ----  ---- ;// --------------------------
+0x00    4     u32  ;// Example
 ```
 
 <h3>0.2 NDS Standard File Header</h3>
