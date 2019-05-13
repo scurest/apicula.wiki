@@ -13,4 +13,4 @@ Some sections are not yet complete.
 
 - [IMPORT: Blender](https://github.com/scurest/apicula/wiki/IMPORT:-Blender): common issues with how Blender handles importing apicula DAE files
 
-- [IMPORT: Maya](https://github.com/scurest/apicula/wiki/IMPORT:-Blender): common issues with how Maya handles importing apicula DAE files
+- [IMPORT: Maya](https://github.com/scurest/apicula/wiki/IMPORT:-Maya): common issues with how Maya handles importing apicula DAE files
