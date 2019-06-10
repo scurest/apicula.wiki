@@ -1,12 +1,12 @@
 ## Extracting with apicula
 
-apicula can scan a file and extract all of the .nsb** files it finds in it with
+apicula can scan a file and extract all of the .nsbXX files it finds in it with
 
     apicula extract <FILE TO SCAN> -o <OUTPUT DIR>
 
 Any files found will be placed in `OUTPUT_DIR`.
 
-This just looks at every offset in a file and checks if there is a valid .nsb**
+This just looks at every offset in a file and checks if there is a valid .nsbXX
 file there. Any blocks in the file that have been compressed with the DS's LZ77
 algorithms are also decompressed and searched.
 
