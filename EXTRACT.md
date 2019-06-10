@@ -1,25 +1,12 @@
-## What file types are supported?
-
-apicula understands the following Nitro files
-
-* `NSBMD` — container for models, and potentially textures and palettes
-* `NSBTX` — container for textures and palettes
-* `NSBCA` — container for skeletal animations
-* `NSBTP` — [partially supported, buggy] container for texture pattern animations
-
-They can be recognized by their first four bytes in a hex editor. "BMD0" for
-NSBMDs, "BTX0" for NSBTXs, etc.
-
-
 ## Extracting with apicula
 
-apicula can scan a file and extract all of the Nitro files it finds in it with
+apicula can scan a file and extract all of the .nsb** files it finds in it with
 
     apicula extract <FILE TO SCAN> -o <OUTPUT DIR>
 
 Any files found will be placed in `OUTPUT_DIR`.
 
-This just looks at every offset in a file and checks if there is a valid Nitro
+This just looks at every offset in a file and checks if there is a valid .nsb**
 file there. Any blocks in the file that have been compressed with the DS's LZ77
 algorithms are also decompressed and searched.
 
@@ -38,7 +25,7 @@ You can dump the filesystem off of a ROM with ndstool
 
     ndstool -x ROM.nds -d <DUMP_DIR>
 
-Then look for any Nitro files. You will need to unpack/decompress any files
+Then look for any NSB files. You will need to unpack/decompress any files
 yourself, but you'll have the original filenames and directory structure.
 
 ### Recursively extract from a filesystem dump
