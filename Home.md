@@ -1,16 +1,9 @@
-# Apicula Wiki
----
-This wiki contains the documentation/information for Apicula as well as related information for importing models into common 3D DCC programs.
-Some sections are not yet complete.
+- [TUTORIAL](https://github.com/scurest/apicula/wiki/TUTORIAL): short tutorial on how to use apicula
 
-- [TUTORIAL](https://github.com/scurest/apicula/wiki/TUTORIAL): a short tutorial detailing how to use apicula
+- [EXTRACT](https://github.com/scurest/apicula/wiki/EXTRACT): info on extracting Nitro files from a ROM
 
-- [EXTRACT](https://github.com/scurest/apicula/wiki/EXTRACT): info on extracting NSB__ files from DS games
+- [FILETYPES](https://github.com/scurest/apicula/wiki/FILETYPES): list of filetypes apicula understands
 
-- [INFO](https://github.com/scurest/apicula/wiki/INFO): details on the functioning of the `apicula info` command
+- [IMPORT: Blender](https://github.com/scurest/apicula/wiki/IMPORT:-Blender): solutions for common issues importing into Blender
 
-- [FILETYPES](https://github.com/scurest/apicula/wiki/FILETYPES): specification of the NSB__ file formats
-
-- [IMPORT: Blender](https://github.com/scurest/apicula/wiki/IMPORT:-Blender): common issues with how Blender handles importing apicula DAE files
-
-- [IMPORT: Maya](https://github.com/scurest/apicula/wiki/IMPORT:-Maya): common issues with how Maya handles importing apicula DAE files
+- [IMPORT: Maya](https://github.com/scurest/apicula/wiki/IMPORT:-Maya): solutions for common issues importing into Maya

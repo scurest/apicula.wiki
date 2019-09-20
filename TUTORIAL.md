@@ -1,105 +1,138 @@
 What you'll need for this tutorial
 
 * apicula
-* LowLine's [Console Tool](http://llref.emutalk.net/projects/ctool/) (requires Java)
-* Blender (I'm using 2.78), or another program to open COLLADA files
-* the ROM image for the game your interested in; I'll be using _Ore wa Omae o Mamoru_
+* the ROM image for the game your interested in
+* Blender (I'm using 2.80), or another program to open COLLADA files
 
-I'll assume the `apicula` binary and the ROM image are located in the same folder.
+apicula is a command-line program so you'll need to know how to use a CLI. See
+[Wikipedia](https://en.wikipedia.org/wiki/Command-line_interface) for a short
+introduction.
+
+## tl;dr
+
+    # First extract Nitro files from a ROM...
+    apicula extract <path to rom.nds> -o <nsbxx out dir>
+    # ...then view the models.
+    apicula view <nsbxx out dir>
+    # ...or convert them to .daes.
+    apicula convert <nsbxx out dir> -o <dae out dir>
 
 ## Extract
 
-First, we'll extract a model from the ROM. Bring up Console Tool and open the ROM image.
-The filesystem of the ROM will be shown. There's no way to know exactly where a model you're
-looking for is located, but for _Ore wa Omae o Mamoru_, the directory structure is fairly
-logical. For example, the enemy models are in `/contents/ENEMY/`. Let's extract one!
+The kinds of files apicula understands are called _Nitro files_ or _.nsbXX
+files_. The first things to do is scan the ROM image for anything that looks
+like a Nitro file and extract it. You can do it with
 
-![](http://scurest.github.io/apicula/tut0.png)
+    apicula extract <your rom file.nds> -o nsbxx_files
 
-This is the first boss (Boss + 0 = `B00`). The file extension is `nsbmd`, but `BMD` or `BMD0` are also
-common. Also note that the "File Information" display shows "Model" in the "Type" field.
+Whenever apicula creates output files it always creates a new folder to put them
+in. In this case, it will create a folder called `nsbxx_files`. Make sure the
+folder name you pick doesn't already exist!
 
-At this point you can double-click the `b00A.nsbmd` file to view the model in Console Tool.
+If everything goes well you should get a message like
 
-Select "Extract" (the blue arrow) from the toolbar or the context menu to extract `b00A.nsbmd`
-to the directory containing the ROM file. (Note: this will overwrite any file in this directory
-with the same name without warning.)
+    Found 402 BMDs, 0 BTXs, 318 BCAs, 9 BTPs, 8 BTAs.
 
-Let's also select an animation.
+and you can see that there will a lot of files in the nsbxx_files folder. If you
+don't get anything, your game probably doesn't use Nitro files (but it might).
+See [EXTRACT](EXTRACT) for other ways to get files out.
 
-![](http://scurest.github.io/apicula/tut1.png)
+See [FILETYPES](FILETYPES) for a list of a types of files you'll get. Here's the
+short version:
 
-The extensions `nsbca`, `BCA`, or `BCA0` are common. In _Ore wa Omae o Mamoru_, every animation
-is in a separate file, but in other games, one `nsbca` will often contain multiple animations.
-Here, we can easily see all the animations the boss can do; walking, jumping, idling, etc.
-`b00Threat.nsbca` sounds cool! Let's extract that too.
+* .nsbmd has models, textures, and palettes
+* .nsbtx has textures and palettes
+* .nsbca has joint animations (ex. a walk cycle)
+* .nsbtp has pattern animations (flipbook-type animation)
+* .nsbta has material animations (UV scrolling effect)
 
-(See also [EXTRACT](https://github.com/scurest/apicula/wiki/EXTRACT) for a way to extract data files
-from a ROM using apicula.)
 
 ## Viewing
 
-There should now be two new files in the directory containing `apicula` and the ROM: `b00A.nsbmd`
-and `b00Threat.nsbca`. Now we'll view them with apicula.
+Now that you have some Nitro files, you can view them by passing the files you
+want to view
 
-apicula is a command-line program, so open a terminal to the directory with your files. (Hint: on
-Windows, you can do this by opening the folder in the Windows Explorer and entering `cmd` in the
-address bar.)
+    apicula view <file 1> <file 2> ...
 
-apicula is called like
+or you can pass a folder, which is the same as passing everything inside of it.
+For example, we can view all the models we just extracted with
 
-    apicula <SUBCOMMAND> <INPUT FILES> <OPTIONS>
+    apicula view nsbxx_files
 
-The first subcommand is `view` or just `v`. Run the command
+You'll get a message telling you how many models, textures, palettes, and
+animations were found and a window will open viewing the first model. The
+controls are printed out too. You can move around with WASD and look by dragging
+the mouse button.
 
-    apicula v b00A.nsbmd b00Threat.nsbca
+![](img/tut-view.png)
 
-A window should appear and the controls will be printed to the terminal. Use the mouse to look around
-and `WASD` to move. You are initially underneath the boss; try moving around to get a better view of
-him :)
+You can switch between models with `,` and `.`. You can cycle through all the
+joint animations that the current model can play with `O` and `P`. If you hold
+`Alt`, `O` and `P` will single-step through the frames of the current joint
+animation instead. The other animation types work similarly.
 
-![](http://scurest.github.io/apicula/tut2.png)
+apicula tries to pick which textures and animations that go with each model. If
+you want you can have it apply all the animations to every model instead by
+passing `--all-animations`.
 
-By default, you are shown the bind pose. Use the `O` and `P` keys to cycle through the animations.
-Note that the current model and animation name are shown in the title bar.
+If you pass a lot of stuff at once you'll probably have models that have the
+wrong joint animations applied to them (currently two models with the same
+number of bones have the same animations). You can fix this by passing just one
+model and only the animations you want it to use (press the space bar to print
+out the files the current model/animation were found in if you need help
+figuring out what files to use).
 
-Here's `b00Threat.nsbca`.
+## Converting
 
-![](http://scurest.github.io/apicula/tut3.png)
+To convert to COLLADA, pass the same files you did for the viewer and a folder
+to put the output files in
 
-Raar!
+    apicula convert <your files here> -o dae_files
 
-## Converting to COLLADA
+There will be one .dae file in the output folder for each model, plus a bunch of
+.pngs for your textures.
 
-The second subcommand is `convert` or just `c`. Run the command
+_Note: Only joint animations are converted. .dae files will not contain pattern
+or material animations._
 
-    apicula c b00A.nsbmd b00Threat.nsbca -o b00A
+Open Blender and pick **File > Import > Collada (Default) (.dae)** and navigate
+to the .dae you want to import, then click **Import COLLADA**. I also recommend
+ticking the "Fix Leaf Bones", "Find Bone Chains", and "Auto Connect" options
+under "Armature Options" when importing to get a nicer skeleton.
 
-The input files are same as before, but the extra flag `-o b00A` has been added. This tell apicula what
-folder to put the COLLADA files and textures in. This folder must NOT exist beforehand, so pick a name
-that doesn't exist yet.
+![](img/tut-blender.png)
 
-Inside the folder `b00A` there will be two files:
+If your model had one animation, you can scrub the timeline to watch it play. If
+it had more than one Blender will have screwed it up >_<; For coping methods and
+more, see [IMPORT: Blender](IMPORT:-Blender).
 
-* `b00A.dae`
-* `b00A.png`
+------
 
-To open the COLLADA in Blender, bring up Blender, select **File > Import > Collada (Default) (.dae)** and
-navigate to `b00A.dae`, then click **Import COLLADA**. The model should be loaded into the scene
+That's it! Have fun!
 
-![](http://scurest.github.io/apicula/tut4.png)
+### FAQ
 
-(If you don't see the textures, try setting the Viewport Shading to "Material". If this makes the textures all black, ensure that **World > Environmental Lighting** in the Properties panel is turned on.)
+* **Not all the textures got converted to PNGs!**
 
-Clicking the play button in the Timeline will play the `b00Threat` animation.
+    Only the PNGs needed for the models are created. You can get more by passing
+    files with pattern animations (the PNGs needed for the pattern animation
+    will be created even though the pattern animations aren't converted), or by
+    passing the flag `--more-textures` (it will try to guess which palette
+    matches up with which texture and create PNGs for those).
 
--------
+* **Textures are missing!**
 
--------
+    Sometimes they're stored in a separate `.nsbtx` file.
 
--------
+* **The wrong textures are being used!**
 
-That's it! You can feed an arbitrary number of models and animations into apicula and have it show or
-convert them in one call, but a small warning: the connection between a model, a texture, and an animation
-is based on a heuristic. If the textures or animations for a different model are being applied to your
-model, try passing the smallest number of files possible.
+    If you passed multiple `.nsbtx` files, try passing only the ones you need
+    for the model.
+
+* **A joint animation isn't being played on my model!**
+
+    Pass the flag `--all-animations`. It works when you convert too.
+
+* **I had problems importing the .dae into my 3D program!**
+
+    See the page for [Blender](IMPORT:-Blender) or [Maya](IMPORT:-Maya).
