@@ -42,7 +42,7 @@ dump a ROM with ndstool, then recursively run `apicula extract` on each file,
 saving anything it finds. Make sure you edit it with the correct path to apicula
 and ndstool on your system.
 
-This combines the benefit of ndsdump (preserves the original folder structure)
+This combines the benefit of ndstool (preserves the original folder structure)
 with `apciula extract` (scans inside of files).
 
 ### Extract from a memory dump
