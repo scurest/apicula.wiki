@@ -31,9 +31,7 @@ games also have a different model file format called BMD._
 These hold textures and palettes. Most textures on the DS store their colors in
 a separate palette.
 
-![](img/files-btx.png)
-![](img/files-btx2.png)
-![](img/files-btx3.png)
+An online texture viewer for .nsbtx/.nsbmd files can be found [here](https://scurest.github.io/BTXViewer/viewer.html).
 
 ### .nsbca
 
